@@ -2,7 +2,11 @@
 
 <p align="center"><b><a href="README.en.md">English</a> | 中文</b></p>
 
-ScanSci Find 是 ScanSci 的学术发现层：把"找文献"当作工程来做。它跨源检索并归一化学术记录、如实记录哪些源被咨询过而哪些没有、把期刊级证据与文章有效性严格分开，并把验证过的标识符交给 ScanSci PDF 与 Zotero 工作流。检索协议先行、召回可测量、每个结论都落成可复核的工件。
+用 ScanSci Find 跨库检索学术文献，核对 DOI 等标识符，并记录哪些来源实际返回了结果。先检查候选论文和检索覆盖范围，再把需要的全文交给 ScanSci PDF 获取。
+
+**Multi-source academic literature search for agents and the command line.** Review the candidate list, identifier checks and source coverage before requesting full text. Each run records which sources were queried, so you can distinguish an empty result from a missed source.
+
+例如，搜索城市热岛研究后，先检查 `candidates.json` 和覆盖报告。若某个来源未被查询，不能据此断言该来源没有相关论文。
 
 ## 产品边界
 
