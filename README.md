@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/readme/scansci-find.svg" alt="ScanSci Find" width="116">
+</p>
+
 # ScanSci Find
 
 **简体中文** · [English](./README.en.md)

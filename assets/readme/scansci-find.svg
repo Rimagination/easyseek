@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" role="img" aria-labelledby="title desc">
+  <title id="title">ScanSci Find</title>
+  <desc id="desc">A magnifying glass traces linked citations on two research papers.</desc>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#107D81"/>
+      <stop offset="1" stop-color="#073748"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="4" y="4" width="184" height="184" rx="44"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#field)" d="M0 0H192V192H0z"/>
+    <g transform="rotate(-13 80 90)">
+      <rect x="34" y="38" width="88" height="112" rx="12" fill="#42B3A9"/>
+      <rect x="40" y="34" width="88" height="112" rx="12" fill="#84DECB"/>
+    </g>
+    <rect x="50" y="38" width="92" height="116" rx="12" fill="#002C38" opacity=".3"/>
+    <rect x="50" y="33" width="92" height="116" rx="12" fill="#F1FFFC"/>
+    <path stroke="#196373" stroke-width="7" d="M68 54h50"/>
+    <path stroke="#A3CEC9" stroke-width="5" d="M68 69h29m-29 14h15m-15 13h8m-8 30h15"/>
+    <path stroke="#001F32" stroke-width="18" d="m140 133 21 22"/>
+    <path stroke="#FCB548" stroke-width="14" d="m140 131 21 22"/>
+    <circle cx="117" cy="108" r="36" fill="#B7F2DC" stroke="#094453" stroke-width="9"/>
+    <path d="m98 118 18-21 18 15" stroke="#15696B" stroke-width="5" fill="none"/>
+    <g fill="#0B6569"><circle cx="98" cy="118" r="6"/><circle cx="134" cy="112" r="6"/></g>
+    <circle cx="116" cy="97" r="8" fill="#F89427" stroke="#FFF6DA" stroke-width="3"/>
+  </g>
+</svg>
