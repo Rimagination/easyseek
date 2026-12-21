@@ -2,6 +2,8 @@
   <img src="assets/readme/scansci-find.svg" alt="ScanSci Find" width="116">
 </p>
 
+<div align="center">
+
 # ScanSci Find
 
 **简体中文** · [English](./README.en.md)
@@ -9,6 +11,8 @@
 **跨库检索学术文献，核实 DOI，并查看每次检索实际覆盖了哪些来源。** 可以使用命令行、Agent Skill 或 MCP。先审查候选论文和获取队列，需要全文时再交给 ScanSci PDF。
 
 [一分钟开始](#一分钟开始) · [使用案例](#使用案例) · [结果文件](#结果文件) · [命令速查](#命令速查)
+
+</div>
 
 ## 一分钟开始
 

@@ -2,6 +2,8 @@
   <img src="assets/readme/scansci-find.svg" alt="ScanSci Find" width="116">
 </p>
 
+<div align="center">
+
 # ScanSci Find
 
 [简体中文](./README.md) · **English**
@@ -9,6 +11,8 @@
 **Search across academic databases and check which sources actually returned records.** Use the CLI, an agent skill or MCP to review literature, verify identifiers and prepare an access queue. ScanSci PDF handles full-text retrieval.
 
 [Quick start](#quick-start) · [Example searches](#example-searches) · [Results](#results) · [CLI reference](#cli-reference)
+
+</div>
 
 ## Quick start
 
