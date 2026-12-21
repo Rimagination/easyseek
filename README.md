@@ -1,12 +1,51 @@
-# ScanSci Find — 领域无关、可审计的多源学术发现引擎
+# ScanSci Find
 
-<p align="center"><b><a href="README.en.md">English</a> | 中文</b></p>
+**简体中文** · [English](./README.en.md)
 
-用 ScanSci Find 跨库检索学术文献，核对 DOI 等标识符，并记录哪些来源实际返回了结果。先检查候选论文和检索覆盖范围，再把需要的全文交给 ScanSci PDF 获取。
+**跨库检索学术文献，核实 DOI，并查看每次检索实际覆盖了哪些来源。** 可以使用命令行、Agent Skill 或 MCP。先审查候选论文和获取队列，需要全文时再交给 ScanSci PDF。
 
-**Multi-source academic literature search for agents and the command line.** Review the candidate list, identifier checks and source coverage before requesting full text. Each run records which sources were queried, so you can distinguish an empty result from a missed source.
+[一分钟开始](#一分钟开始) · [使用案例](#使用案例) · [结果文件](#结果文件) · [命令速查](#命令速查)
 
-例如，搜索城市热岛研究后，先检查 `candidates.json` 和覆盖报告。若某个来源未被查询，不能据此断言该来源没有相关论文。
+## 一分钟开始
+
+在仓库根目录使用 Python 3.11 或更高版本。检索会访问外部数据库，第一次可以用公开主题试跑。
+
+```powershell
+python -m pip install -e .          # Python 3.11+，核心零依赖
+scansci-find search "urban heat island" --depth standard --verify-identifiers --resolve-oa --find-preprints --out runs/heat
+```
+
+在 `runs/heat` 里查看 `candidates.json` 和覆盖报告。任选一条，回到来源核对 DOI，再看哪些库实际参与了检索。没有查询某个库时，不能据此判断该库没有相关论文。
+
+## 使用案例
+
+### 让 Agent 整理候选文献
+
+```text
+查找城市热岛与绿地降温研究，按 DOI 合并重复记录。
+列出最相关的五篇、各自的来源以及未覆盖的数据库。先不下载全文，也不写入 Zotero。
+```
+
+### 分两轮检索或单独评估覆盖率
+
+前两条命令演示两轮探索。先检查第一轮的结果，确认文件路径，再执行第二条。最后一条用于独立的覆盖率测试。
+
+```powershell
+scansci-find explore "diffusion models" --domain medicine --limit 30    # 两遍交互：先出摘要表
+scansci-find deep-fetch runs/explore.json --out runs/explore-deep.json # 确认核心论文后深拉
+scansci-find benchmark "urban heat island" --sample-size 100 --out runs/bench   # 可复现的覆盖率基准
+```
+
+## 结果文件
+
+`candidates.json`、`download_queue.json`、`oa_manifest.json`（open_pdf 直接下载 / needs_institution 走机构阶段的路由清单）、`coverage_report`、`PRISMA.md`、`benchmark_report`、`preprint_report.json`、`code_report.json` 等。
+
+交给 ScanSci PDF 前请检查清单，限定为开放副本和你有权访问的机构来源。把 `runs/x` 替换成实际目录。
+
+```powershell
+scansci-pdf manifest runs/x/oa_manifest.json --output runs/x/pdfs   # 按 manifest 路由下载
+scansci-find reconcile runs/x                                       # 下载结果回写候选：downloaded / anti_bot_blocked / html_not_pdf
+```
 
 ## 产品边界
 
@@ -18,16 +57,6 @@
 - 浏览器与机构源始终是显式适配器。ScanSci Find 不绕过登录、验证码、订阅或出版商管控。
 
 医学通过可选 domain profile 支持：默认身份与查询模型是一般学术研究，PICO、PubMed、Europe PMC 与临床试验源只在任务需要时激活。
-
-## 一分钟开始
-
-```powershell
-python -m pip install -e .          # Python 3.11+，核心零依赖
-scansci-find search "urban heat island" --depth standard --verify-identifiers --resolve-oa --find-preprints --out runs/heat
-scansci-find explore "diffusion models" --domain medicine --limit 30    # 两遍交互：先出摘要表
-scansci-find deep-fetch runs/explore.json --out runs/explore-deep.json # 确认核心论文后深拉
-scansci-find benchmark "urban heat island" --sample-size 100 --out runs/bench   # 可复现的覆盖率基准
-```
 
 ## 检索流水线
 
@@ -51,7 +80,7 @@ question -> protocol -> volume estimate -> 4-record smoke test
 
 | 能力 | 说明 |
 |---|---|
-| 13 源联邦 | OpenAlex / Crossref / Semantic Scholar / arXiv / DBLP / PubMed / Europe PMC / Zenodo / DataCite / OpenML / Hugging Face / Kaggle / 百度学术 / CNKI，按 domain 路由 |
+| 多源检索 | OpenAlex / Crossref / Semantic Scholar / arXiv / DBLP / PubMed / Europe PMC / Zenodo / DataCite / OpenML / Hugging Face / Kaggle / 百度学术 / CNKI，按 domain 路由 |
 | CDP 浏览器源 | Google Scholar 与 CNKI 驱动用户自己的 Chrome（远程调试），登录态自动携带、无凭证处理；`pip install scansci-find[cdp]` |
 | query 扩展 | 内置缩写-全称双向对与学科同义词，纯函数、协议指纹稳定；`SCANSCI_FIND_VOCAB_DIR` 可加自定义词表 |
 | 排序 | `--sort relevance\|recency\|citations`；recency 把近 6 个月文献标 `[新]` 置顶 |
@@ -76,18 +105,6 @@ question -> protocol -> volume estimate -> 4-record smoke test
 - **PRISMA 拒渲染**：计数不自洽时拒绝出 PRISMA.md，改写 `prisma_inconsistency.md`。
 - **`benchmark` 命令**：按 DOI 前缀分类出版商，实测各源摘要覆盖率——可复现的测量，而非一次性声明。
 - **金标准窗口召回**：`found_in_window` / `found_out_of_window` / `found_undated` 分桶。
-
-### 产物与闭环
-
-`candidates.json`、`download_queue.json`、`oa_manifest.json`（open_pdf 直接下载 / needs_institution 走机构阶段的路由清单）、`coverage_report`、`PRISMA.md`、`benchmark_report`、`preprint_report.json`、`code_report.json` 等。
-
-与 ScanSci PDF 形成闭环：
-
-```powershell
-scansci-pdf manifest runs/x/oa_manifest.json --output runs/x/pdfs   # 按 manifest 路由下载
-scansci-pdf batch queue.txt --scihub --runs-dir runs/x              # 队列 + 预印本兜底（付费墙失败自动用 arXiv 版重试）
-scansci-find reconcile runs/x                                       # 下载结果回写候选：downloaded / anti_bot_blocked / html_not_pdf
-```
 
 ## 命令速查
 

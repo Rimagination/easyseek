@@ -1,8 +1,52 @@
-# ScanSci Find — Domain-neutral, auditable, multi-source academic discovery
+# ScanSci Find
 
-<p align="center"><b><a href="README.md">中文</a> | English</b></p>
+[简体中文](./README.md) · **English**
 
-ScanSci Find is the academic discovery layer of ScanSci: it treats literature search as engineering. It searches and normalizes scholarly records across many sources, records what was and was not consulted, keeps journal-level evidence separate from article validity, and hands verified identifiers to ScanSci PDF and Zotero workflows. Protocols come first, recall is measurable, and every claim lands as an auditable artifact.
+**Search across academic databases and check which sources actually returned records.** Use the CLI, an agent skill or MCP to review literature, verify identifiers and prepare an access queue. ScanSci PDF handles full-text retrieval.
+
+[Quick start](#quick-start) · [Example searches](#example-searches) · [Results](#results) · [CLI reference](#cli-reference)
+
+## Quick start
+
+From a local checkout of this repository, use Python 3.11 or later. The search contacts external databases. Use a public topic for the first run.
+
+```powershell
+python -m pip install -e .          # Python 3.11+, no mandatory runtime dependencies
+scansci-find search "urban heat island" --depth standard --verify-identifiers --resolve-oa --find-preprints --out runs/heat
+```
+
+Look in `runs/heat` for `candidates.json` and the coverage report. Pick one record, check its DOI against the source and confirm which databases were queried. A skipped database tells you nothing about whether it holds relevant papers.
+
+## Example searches
+
+### Ask an agent to review the results
+
+```text
+Search for studies of urban heat islands and green spaces. Group duplicates by DOI.
+Show the best five candidates, their sources and any gaps in coverage.
+Stop before downloading full texts or writing to Zotero.
+```
+
+### Explore a field or benchmark coverage
+
+The first two commands illustrate a two-pass search. Inspect the first pass and use its actual saved path before running the next command. The final command is a separate benchmark.
+
+```powershell
+scansci-find explore "diffusion models" --domain medicine --limit 30    # two-pass pass 1: summary table
+scansci-find deep-fetch runs/explore.json --out runs/explore-deep.json # pass 2: deep enrichment
+scansci-find benchmark "urban heat island" --sample-size 100 --out runs/bench   # reproducible coverage benchmark
+```
+
+## Results
+
+`candidates.json`, `download_queue.json`, `oa_manifest.json` (routing `open_pdf` records to direct download and `needs_institution` records to the institutional phase), `coverage_report`, `PRISMA.md`, `benchmark_report`, `preprint_report.json`, `code_report.json`, and more.
+
+For a handoff to ScanSci PDF, inspect the manifest and restrict sources to open copies and your authorized institutional access. Replace `runs/x` with your actual run directory.
+
+```powershell
+scansci-pdf manifest runs/x/oa_manifest.json --output runs/x/pdfs   # manifest-routed downloads
+scansci-find reconcile runs/x                                       # write download outcomes back: downloaded / anti_bot_blocked / html_not_pdf
+```
 
 ## Product boundaries
 
@@ -14,16 +58,6 @@ ScanSci Find is the academic discovery layer of ScanSci: it treats literature se
 - Browser-backed and institutional sources remain explicit adapters. ScanSci Find does not bypass login, captcha, subscriptions, or publisher controls.
 
 Medicine is supported through an optional domain profile. The default identity and query model are general academic research; PICO, PubMed, Europe PMC, and clinical-trial sources are activated only when the task calls for them.
-
-## Quick start
-
-```powershell
-python -m pip install -e .          # Python 3.11+, no mandatory runtime dependencies
-scansci-find search "urban heat island" --depth standard --verify-identifiers --resolve-oa --find-preprints --out runs/heat
-scansci-find explore "diffusion models" --domain medicine --limit 30    # two-pass pass 1: summary table
-scansci-find deep-fetch runs/explore.json --out runs/explore-deep.json # pass 2: deep enrichment
-scansci-find benchmark "urban heat island" --sample-size 100 --out runs/bench   # reproducible coverage benchmark
-```
 
 ## The pipeline
 
@@ -47,7 +81,7 @@ The protocol separates four concepts that older search tools often blur:
 
 | Capability | Description |
 |---|---|
-| 13-source federation | OpenAlex / Crossref / Semantic Scholar / arXiv / DBLP / PubMed / Europe PMC / Zenodo / DataCite / OpenML / Hugging Face / Kaggle / Baidu Scholar / CNKI, routed by domain |
+| Multi-source search | OpenAlex / Crossref / Semantic Scholar / arXiv / DBLP / PubMed / Europe PMC / Zenodo / DataCite / OpenML / Hugging Face / Kaggle / Baidu Scholar / CNKI, routed by domain |
 | CDP browser sources | Google Scholar and CNKI drive your own Chrome (remote debugging), carrying login state without any credential handling; `pip install scansci-find[cdp]` |
 | Query expansion | Built-in bidirectional abbreviation pairs and per-domain synonyms; expansion is a pure function so protocol fingerprints stay stable; user vocab via `SCANSCI_FIND_VOCAB_DIR` |
 | Sorting | `--sort relevance\|recency\|citations`; recency flags papers from the last 6 months as `[新]` and places them first |
@@ -72,18 +106,6 @@ The protocol separates four concepts that older search tools often blur:
 - **PRISMA refusal**: inconsistent counts refuse to render PRISMA.md; `prisma_inconsistency.md` records why.
 - **`benchmark` command**: classifies publishers by DOI prefix and measures per-source abstract coverage — reproducible measurements, not one-off claims.
 - **Window-bucketed gold-set recall**: `found_in_window` / `found_out_of_window` / `found_undated`.
-
-### Artifacts & closed loop
-
-`candidates.json`, `download_queue.json`, `oa_manifest.json` (routing `open_pdf` records to direct download and `needs_institution` records to the institutional phase), `coverage_report`, `PRISMA.md`, `benchmark_report`, `preprint_report.json`, `code_report.json`, and more.
-
-Closed loop with ScanSci PDF:
-
-```powershell
-scansci-pdf manifest runs/x/oa_manifest.json --output runs/x/pdfs   # manifest-routed downloads
-scansci-pdf batch queue.txt --scihub --runs-dir runs/x              # queue + preprint fallbacks (failed paywalled DOIs retry their arXiv versions)
-scansci-find reconcile runs/x                                       # write download outcomes back: downloaded / anti_bot_blocked / html_not_pdf
-```
 
 ## CLI reference
 
